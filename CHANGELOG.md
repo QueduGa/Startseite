@@ -1,6 +1,12 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.1.0 – 2026-12-25
+
+### Neu
+- Alle Anwendungen sind verlinkt, jede mit eigenem Symbol.
+
+### Geändert
+- 11 statt 8 Kacheln, geordnet nach Kunden, Datenaufnahme, Leistungen und Abrechnung.
 
 ### Intern
 - Verbindungstest vom 24.12.2026: Branch, Pull Request, Merge und automatisches Deployment geprüft (keine Änderung an der Seite).

@@ -1,6 +1,6 @@
 # Startseite
 
-Startseite „Was willst du tun?“ mit 8 Kacheln als Einstieg zu den einzelnen Workern.
+Startseite „Was willst du tun?“ mit 11 Kacheln als Einstieg zu den einzelnen Workern.
 Cloudflare Worker, erreichbar unter **https://fk-d.app/startseite**.
 
 ## Kacheln ändern
