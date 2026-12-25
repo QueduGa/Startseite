@@ -8,6 +8,11 @@ Cloudflare Worker, erreichbar unter **https://fk-d.app/startseite**.
 In `src/startseite.html` die Liste `tiles` im Skript am Ende anpassen: Titel, Kurztext und Adresse.
 Eine Kachel ohne `url` erscheint als freier Platz.
 
+## Reihenfolge
+
+Über „Anordnen“ legt jeder Nutzer seine eigene Reihenfolge fest. Sie liegt im `localStorage` des Browsers,
+gilt also pro Gerät. Die Standard-Reihenfolge ist die der Liste `tiles`; neue Kacheln erscheinen am Ende.
+
 ## Einrichtung (einmalig)
 
 1. Cloudflare-Dashboard → *Workers & Pages* → *Create* → *Import a repository*

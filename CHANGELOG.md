@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 – 2026-12-25
+
+### Neu
+- Kacheln lassen sich über „Anordnen“ verschieben: mit der Maus, per Touch am Griff oder mit den Pfeiltasten.
+- Die eigene Reihenfolge wird im Browser gespeichert und lässt sich zurücksetzen.
+
 ## 1.1.0 – 2026-12-25
 
 ### Neu
