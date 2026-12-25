@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 – 2026-12-25
+
+### Geändert
+- Dunkles Design, unabhängig von der Einstellung des Geräts und farblich passend zur Zeiterfassung.
+
 ## 1.2.0 – 2026-12-25
 
 ### Neu
