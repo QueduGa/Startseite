@@ -29,11 +29,32 @@ a.tile:hover,a.tile:focus-visible{border-color:var(--acc);box-shadow:0 2px 10px 
 .tile p{margin:0;color:var(--mute);font-size:14px;line-height:1.45}
 .tile.free{background:transparent;border-style:dashed}
 .tile.free .ic,.tile.free h2{color:var(--mute)}
+[hidden]{display:none!important}
+.head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 16px}
+.tools{display:flex;gap:8px;margin-bottom:20px}
+.tools button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tools button:hover,.tools button:focus-visible{border-color:var(--acc);outline:none}
+.cell{position:relative;display:grid}
+.grip{display:none;position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;place-items:center;border:0;border-radius:8px;background:none;color:var(--mute);cursor:grab;touch-action:none}
+.grip:focus-visible{outline:2px solid var(--acc)}
+.edit .grip{display:grid}
+.edit .tile{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.edit .tile.drag{border-color:var(--acc);box-shadow:0 6px 20px rgb(0 0 0/.18);cursor:grabbing}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 footer{max-width:960px;margin:0 auto;padding:0 20px 32px;color:var(--mute);font-size:13px}
 </style>
 <main>
-  <h1>Was willst du tun?</h1>
-  <p class="sub">Wähle einen Startpunkt.</p>
+  <div class="head">
+    <div>
+      <h1>Was willst du tun?</h1>
+      <p class="sub" id="sub">Wähle einen Startpunkt.</p>
+    </div>
+    <div class="tools">
+      <button type="button" id="reset" hidden>Zurücksetzen</button>
+      <button type="button" id="edit" aria-pressed="false">Anordnen</button>
+    </div>
+  </div>
+  <div class="vh" id="live" aria-live="polite"></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -69,12 +90,91 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 32px;color:var(--mute);font-
     plus:svg('<path d="M12 5v14M5 12h14"/>')
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  document.getElementById('grid').innerHTML = tiles.map(x => {
-    const inner = `<span class="ic">${icons[x.i]||icons.plus}</span><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p>`;
-    return x.url
-      ? `<a class="tile" href="${esc(x.url)}">${inner}</a>`
-      : `<div class="tile free">${inner}</div>`;
-  }).join('');
+  const $ = id => document.getElementById(id);
+  const grid = $('grid'), KEY = 'startseite.reihenfolge';
+  const grip = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+
+  // Eigene Reihenfolge, gespeichert im Browser. Neue Kacheln landen am Ende.
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...grid.children].map(e => e.dataset.id))); return true; } catch { return false; } };
+  const id = x => x.url || x.t;
+
+  function render() {
+    const own = load(), pos = x => { const n = own.indexOf(id(x)); return n < 0 ? own.length : n; };
+    grid.innerHTML = [...tiles].sort((a, b) => pos(a) - pos(b)).map(x => {
+      const tag = x.url ? 'a' : 'div';
+      return `<div class="cell" data-id="${esc(id(x))}" data-t="${esc(x.t)}"><${tag} class="tile${x.url ? '' : ' free'}"${x.url ? ` href="${esc(x.url)}" draggable="false"` : ''}><span class="ic">${icons[x.i]||icons.plus}</span><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p></${tag}><button type="button" class="grip" aria-label="${esc(x.t)} verschieben (Pfeiltasten)">${grip}</button></div>`;
+    }).join('');
+  }
+  const editing = () => grid.classList.contains('edit');
+  function setEdit(on) {
+    grid.classList.toggle('edit', on);
+    $('edit').textContent = on ? 'Fertig' : 'Anordnen';
+    $('edit').setAttribute('aria-pressed', on);
+    $('reset').hidden = !on;
+    $('sub').textContent = on ? 'Ziehe die Kacheln an die gewünschte Stelle.' : 'Wähle einen Startpunkt.';
+  }
+  function stored() {
+    if (!save()) $('sub').textContent = 'Dein Browser erlaubt das Speichern nicht. Die Reihenfolge gilt nur bis zum Neuladen.';
+  }
+  $('edit').onclick = () => setEdit(!editing());
+  $('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch {} render(); $('live').textContent = 'Reihenfolge zurückgesetzt'; };
+  grid.addEventListener('click', e => { if (editing()) e.preventDefault(); });
+
+  // Während des Ziehens ändert sich nur die CSS-Reihenfolge, damit Touch-Geräte den Finger nicht verlieren.
+  let d = null;
+  const apply = () => d.list.forEach((e, n) => e.style.order = n);
+  function hit(x, y) {
+    const c = document.elementFromPoint(x, y)?.closest('.cell');
+    if (!c || c === d.el) return;
+    const to = d.list.indexOf(c);
+    d.list.splice(d.list.indexOf(d.el), 1);
+    d.list.splice(to, 0, d.el);
+    apply();
+  }
+  function scroll() {
+    if (!d) return;
+    const m = 70, v = d.y < m ? d.y - m : d.y > innerHeight - m ? d.y - innerHeight + m : 0;
+    if (v && d.moved) { scrollBy(0, v / 6); hit(d.x, d.y); }
+    d.raf = requestAnimationFrame(scroll);
+  }
+  grid.addEventListener('pointerdown', e => {
+    if (!editing() || d || e.button) return;
+    // Mit der Maus zieht die ganze Kachel, per Touch nur der Griff, sonst ließe sich die Seite nicht scrollen.
+    if (e.pointerType !== 'mouse' && !e.target.closest('.grip')) return;
+    const el = e.target.closest('.cell');
+    if (!el) return;
+    d = {el, p: e.pointerId, x: e.clientX, y: e.clientY, list: [...grid.children], moved: false};
+    el.firstElementChild.classList.add('drag');
+    apply(); scroll();
+  });
+  addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.p) return;
+    d.x = e.clientX; d.y = e.clientY; d.moved = true;
+    hit(d.x, d.y);
+  });
+  function end(e, keep) {
+    if (!d || e.pointerId !== d.p) return;
+    const {el, list, raf, moved} = d; d = null;
+    cancelAnimationFrame(raf);
+    el.firstElementChild.classList.remove('drag');
+    list.forEach(c => c.style.order = '');
+    if (keep && moved) { grid.append(...list); stored(); }
+  }
+  addEventListener('pointerup', e => end(e, true));
+  addEventListener('pointercancel', e => end(e, false));
+
+  grid.addEventListener('keydown', e => {
+    const g = e.target.closest('.grip'), step = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1}[e.key];
+    if (!g || !step || !editing()) return;
+    e.preventDefault();
+    const c = g.parentElement, o = step < 0 ? c.previousElementSibling : c.nextElementSibling;
+    if (!o) return;
+    step < 0 ? o.before(c) : o.after(c);
+    g.focus(); stored();
+    $('live').textContent = `${c.dataset.t}: Platz ${[...grid.children].indexOf(c) + 1} von ${grid.children.length}`;
+  });
+  render();
 }
 </script>
 </body>
