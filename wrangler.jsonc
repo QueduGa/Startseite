@@ -7,6 +7,8 @@
   "routes": [
     { "pattern": "fk-d.app/startseite*", "zone_name": "fk-d.app" }
   ],
+  // Anmeldung und erlaubte Anwendungen kommen aus der Benutzerverwaltung
+  "services": [{ "binding": "AUTH", "service": "benutzerverwaltung", "entrypoint": "Zugang" }],
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "observability": { "enabled": true }
 }

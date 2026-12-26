@@ -1,17 +1,18 @@
 # Startseite
 
-Startseite „Was willst du tun?“ mit 11 Kacheln als Einstieg zu den einzelnen Workern.
+Startseite „Was willst du tun?“ als Einstieg zu den einzelnen Workern.
 Cloudflare Worker, erreichbar unter **https://fk-d.app/startseite**.
 
 ## Kacheln ändern
 
-In `src/startseite.html` die Liste `tiles` im Skript am Ende anpassen: Titel, Kurztext und Adresse.
-Eine Kachel ohne `url` erscheint als freier Platz.
+Die Kacheln kommen aus der [Benutzerverwaltung](https://fk-d.app/benutzerverwaltung), Bereich „Anwendungen“.
+Jeder sieht nur die Anwendungen, für die er Zugang hat. Ohne Anmeldung leitet die Startseite zur Anmeldung weiter.
+Der Worker braucht dafür den Worker `benutzerverwaltung` (Service Binding `AUTH`), der zuerst deployt sein muss.
 
 ## Reihenfolge
 
 Über „Anordnen“ legt jeder Nutzer seine eigene Reihenfolge fest. Sie liegt im `localStorage` des Browsers,
-gilt also pro Gerät. Die Standard-Reihenfolge ist die der Liste `tiles`; neue Kacheln erscheinen am Ende.
+gilt also pro Gerät. Die Standard-Reihenfolge ist die der Benutzerverwaltung; neue Kacheln erscheinen am Ende.
 
 ## Einrichtung (einmalig)
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 – 2026-12-26
+
+### Neu
+- Anmeldung über die zentrale Benutzerverwaltung, mit Knopf zum Abmelden.
+- Kachel „Benutzerverwaltung“ für Administratoren.
+
+### Geändert
+- Jeder sieht nur die Anwendungen, für die er Zugang hat. Die Kacheln kommen aus der Benutzerverwaltung.
+
 ## 1.3.0 – 2026-12-25
 
 ### Geändert
